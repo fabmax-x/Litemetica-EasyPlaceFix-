@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "de.xxfab.invalidmoveguard.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["ConnectionMixin", "EasyPlacePacingMixin", "EasyPlacePoseAheadMixin", "EasyPlacePoseView", "EasyPlaceSolverMixin",
+    "LocalPlayerMixin", "MultiPlayerGameModeMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

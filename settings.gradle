@@ -1,0 +1,2 @@
+pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.fabricmc.net/' }; mavenCentral() } }
+rootProject.name = 'invalid-move-guard'
