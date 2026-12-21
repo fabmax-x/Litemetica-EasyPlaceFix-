@@ -1,5 +1,9 @@
 # Invalid Move Guard 1.7.0
 
+**Minecraft 1.21.11 mit Fabric und Java 21** · [JAR herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.7.0%2Bmc1.21.11.jar?raw=true) · [Quellcode und Anleitung](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/mc-1.21.11)
+
+## Minecraft 26.3
+
 Client-Mod für Minecraft 26.3, Fabric Loader ab 0.20.1, Fabric API und Java 25. Im Mods-Ordner darf nur eine Version von Invalid Move Guard aktiv sein. Die Datei für den Client heißt `invalid-move-guard-1.7.0+mc26.3.jar`.
 
 Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie eine zweite Position zwischen zwei `client_tick_end`-Paketen. Gültige reine Blick- und Statuspakete, Klicks und Teleportbestätigungen bleiben erhalten. Die Geschwindigkeitsänderung nach Teleports und die 99-Block-Grenze aus 1.1.0 entfallen.
