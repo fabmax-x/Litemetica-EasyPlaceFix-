@@ -17,7 +17,7 @@ public final class InvalidMoveGuardClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOG.info("Movement guard loaded for Minecraft 26.3");
+        LOG.info("Movement guard loaded for Minecraft 1.21.11");
         if (!FabricLoader.getInstance().isModLoaded("easyplacefixplus")) return;
         ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> {
             var server = listener.getServerData();

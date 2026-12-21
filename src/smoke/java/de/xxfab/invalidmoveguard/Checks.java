@@ -46,7 +46,9 @@ public final class Checks {
             first.send(rot, true);
             first.send(both, false);
             check(new MovementGuard.Look(180, 90).equals(first.look()), "Filtered movement changed orientation");
-            first.send(new ServerboundAcceptTeleportationPacket(7, 100, 64, 0, 90, 0), true);
+            first.send(new ServerboundAcceptTeleportationPacket(7), true);
+            check(first.look() == null, "ID-only teleport acknowledgment carried over old aim");
+            first.send(new PosRot(100, 64, 0, 90, 0, false, false), true);
             first.send(pos, false);
             next.send(both, true);
             check(new MovementGuard.Look(90, 0).equals(first.look()), "Teleport orientation missed");
@@ -86,9 +88,11 @@ public final class Checks {
                     new PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, 0, 90), java.util.Set.of());
             channel.writeInbound(teleport);
             check(channel.readInbound() == teleport && !guard.stable(original), "Queued correction ignored");
-            channel.writeOutbound(up, new ServerboundAcceptTeleportationPacket(11, 0, 0, 0, 0, -90), end, end);
+            channel.writeOutbound(up, new ServerboundAcceptTeleportationPacket(11),
+                    new PosRot(0, 0, 0, 0, -90, false, false), end, end);
             check(guard.lastLook() == null, "Old confirmation restored a stale aim");
-            channel.writeOutbound(new ServerboundAcceptTeleportationPacket(12, 0, 0, 0, 0, 90), up, end);
+            channel.writeOutbound(new ServerboundAcceptTeleportationPacket(12),
+                    new PosRot(0, 0, 0, 0, 90, false, false), up, end);
             check(!guard.stable(guard.lastLook()), "New aim inherited stability after teleport");
             channel.writeOutbound(end);
             check(guard.stable(guard.lastLook()) && !guard.stable(original), "Correction recovery failed");

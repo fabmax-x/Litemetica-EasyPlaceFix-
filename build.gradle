@@ -1,9 +1,6 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
-    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
-
-apply plugin: 'net.fabricmc.fabric-loom'
 
 version = "${mod_version}+mc${minecraft_version}"
 group = maven_group
@@ -11,10 +8,19 @@ base { archivesName = 'invalid-move-guard' }
 
 repositories { mavenCentral() }
 
+// Loom converts these optional test dependencies from intermediary to Mojang names.
+def compatDir = providers.gradleProperty('compatMods').map { file(it) }.orNull
+def compatJars = compatDir == null ? files() : files(
+        new File(compatDir, 'litematica-easy-place-fix-plus-1.0.23+1.21.11.jar'),
+        new File(compatDir, 'litematica-fabric-1.21.11-0.26.17.jar'),
+        new File(compatDir, 'malilib-fabric-1.21.11-0.27.21.jar'))
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    implementation "net.fabricmc:fabric-loader:${loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    if (compatDir != null) modImplementation compatJars
 }
 
 loom { splitEnvironmentSourceSets(); mods { invalidmoveguard { sourceSet sourceSets.main; sourceSet sourceSets.client } } }
@@ -26,27 +32,20 @@ processResources {
     filesMatching('fabric.mod.json') { expand(version: project.version, minecraftVersion: minecraft_version, loaderVersion: loader_version) }
 }
 
-java { toolchain { languageVersion = JavaLanguageVersion.of(25) }; withSourcesJar() }
-tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
 
 // Run the packaged mod under Knot, without opening a game window or making a connection.
-def compatDir = providers.gradleProperty('compatMods').map { file(it) }.orNull
-def compatJars = compatDir == null ? files() : fileTree(compatDir) {
-    include 'litematica-easy-place-fix-plus-1.0.23+26.3.jar'
-    include 'litematica-fabric-26.3-0.29.2.jar'
-    include 'malilib-fabric-26.3-0.30.3.jar'
-}
-
 sourceSets {
     smoke {
-        compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + compatJars
+        compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
         if (compatDir != null) java.srcDir 'src/compat/java'
     }
 }
 
 tasks.register('smokeTest', JavaExec) {
     dependsOn jar, smokeClasses
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     mainClass = 'guardtest.Launch'
     classpath = files(sourceSets.smoke.output.classesDirs, jar.archiveFile)
     workingDir = layout.buildDirectory.dir('smoke').get().asFile
@@ -58,18 +57,7 @@ tasks.register('smokeTest', JavaExec) {
     }
     systemProperty 'fabric.development', 'true'
     systemProperty 'java.awt.headless', 'true'
-    if (compatDir != null) {
-        def api = new File(compatDir, 'fabric-api-0.170.0+26.3.jar')
-        if (api.isFile()) {
-            classpath += configurations.clientRuntimeClasspath.filter { !it.name.startsWith('fabric-') || it.name.startsWith('fabric-loader-') }
-            classpath += files(api)
-        } else {
-            classpath += configurations.clientRuntimeClasspath
-        }
-        classpath += compatJars
-        args 'compat'
-    } else {
-        classpath += configurations.clientRuntimeClasspath
-    }
+    classpath += configurations.clientRuntimeClasspath
+    if (compatDir != null) args 'compat'
 }
 check.dependsOn smokeTest

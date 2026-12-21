@@ -17,14 +17,12 @@ import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundClientTickEndPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
-import net.minecraft.util.TimeSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -60,8 +58,6 @@ public final class PistonScenario {
     }
 
     private static void exercisePlacement() throws Exception {
-        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup())
-                .forEach(components -> components.apply());
         var level = UnsafeAllocator.INSTANCE.newInstance(BuildLevel.class);
         var player = UnsafeAllocator.INSTANCE.newInstance(Builder.class);
         player.input = new ClientInput();
@@ -171,9 +167,7 @@ public final class PistonScenario {
     private static void checkRow(Builder player, BlockHitResult hit, Checks.Channel channel, Blueprint schematic)
             throws Exception {
         var client = Minecraft.getInstance();
-        var clock = Util.class.getDeclaredField("timeSource");
-        clock.setAccessible(true);
-        var previousClock = (TimeSource.NanoTimeSource) clock.get(null);
+        var previousClock = Util.timeSource;
         var now = new java.util.concurrent.atomic.AtomicLong(Util.getNanos());
         var hand = InteractionHand.MAIN_HAND;
         var oldPlayer = client.player;
@@ -184,7 +178,7 @@ public final class PistonScenario {
         PoseAhead.clear();
         AutoPlaceState.enter();
         try {
-            Util.setTimeSource(now::get);
+            Util.timeSource = now::get;
             player.held = new ItemStack(Items.PISTON);
             schematic.state = Blocks.PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN);
             player.setXRot(34);
@@ -245,7 +239,7 @@ public final class PistonScenario {
             System.out.println("PASS: 95 ms retry, 12 consecutive piston targets with click interval preserved");
         } finally {
             schematic.pos = BlockPos.ZERO;
-            Util.setTimeSource(previousClock);
+            Util.timeSource = previousClock;
             AutoPlaceState.exit();
             PoseAhead.clear();
             Pacing.clear();
@@ -283,7 +277,10 @@ public final class PistonScenario {
                 checkRejectedClick(player, hand, hit);
                 check(!PoseAhead.applied(player, plan.pose(), () -> PistonGuard.defer(player, hand, hit)),
                         "Correct downward placement blocked");
-                channel.send(new ServerboundAcceptTeleportationPacket(2, 0, 0, 0, 20, 86), true);
+                channel.send(new ServerboundAcceptTeleportationPacket(2), true);
+                check(PoseAhead.applied(player, plan.pose(), () -> PistonGuard.defer(player, hand, hit)),
+                        "Click released between teleport acknowledgment and position");
+                channel.send(new PosRot(0, 0, 0, 20, 86, false, false), true);
                 check(PoseAhead.applied(player, plan.pose(), () -> PistonGuard.defer(player, hand, hit)),
                         "Stale plan after teleport allowed");
                 var pitch = LocalPlayer.class.getDeclaredField("xRotLast");
@@ -449,7 +446,7 @@ public final class PistonScenario {
     private static final class Builder extends LocalPlayer {
         ItemStack held;
         BuildLevel level;
-        private Builder() { super(null, null, null, null, null, null, false, null, null); }
+        private Builder() { super(null, null, null, null, null, null, false); }
         @Override public void setShiftKeyDown(boolean value) {}
         @Override public ItemStack getItemInHand(InteractionHand hand) { return held; }
         @Override public ClientLevel level() { return level; }

@@ -1,10 +1,16 @@
-# Invalid Move Guard 1.7.0
+# Invalid Move Guard 1.7.0 für Minecraft 1.21.11
 
-Client-Mod für Minecraft 26.3, Fabric Loader ab 0.20.1, Fabric API und Java 25. Im Mods-Ordner darf nur eine Version von Invalid Move Guard aktiv sein. Die Datei für den Client heißt `invalid-move-guard-1.7.0+mc26.3.jar`.
+Dieser Zweig enthält die Client-Mod für **Fabric 1.21.11** mit Java 21, Fabric Loader ab 0.20.1 und Fabric API. Die [Version für Minecraft 26.3](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/main) liegt auf `main`.
 
-Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie eine zweite Position zwischen zwei `client_tick_end`-Paketen. Gültige reine Blick- und Statuspakete, Klicks und Teleportbestätigungen bleiben erhalten. Die Geschwindigkeitsänderung nach Teleports und die 99-Block-Grenze aus 1.1.0 entfallen.
+[Fertige JAR für Fabric 1.21.11 herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.7.0%2Bmc1.21.11.jar?raw=true)
+
+Kopiere `invalid-move-guard-1.7.0+mc1.21.11.jar` in den Mods-Ordner der 1.21.11-Instanz. Dort darf nur eine Version von Invalid Move Guard aktiv sein.
+
+Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie doppelte Positionen im selben Tick. In Minecraft 1.21.11 enthält eine Teleportbestätigung nur die ID. Das nachfolgende Paket mit Position und Blickrichtung lässt der Guard auch dann durch, wenn im selben Tick schon eine Position gesendet wurde.
 
 ## EasyPlaceFixPlus
+
+Für die Kolbenfunktionen brauchst du zusätzlich Litematica, MaLiLib und [EasyPlaceFixPlus für 1.21.11](https://modrinth.com/mod/easyplacefixplus/version/M5IjJAv8). Lege in der Spielinstanz die Datei `config/invalidmoveguard-pose-ahead.txt` an und trage dort die gewünschten Server ein. Ohne diese Zusatzmods ist die Bewegungsprüfung weiterhin aktiv.
 
 Für Server in `config/invalidmoveguard-pose-ahead.txt` nutzt EasyPlaceFixPlus die eigene Option „Aim one tick ahead“. Bei Blöcken wie Kolben plant das Add-on die Ausrichtung vor dem Platzieren. Mit aktivierter Haltefunktion die rechte Maustaste kurz gedrückt halten. Die gespeicherten EasyPlace-Einstellungen bleiben unverändert. Eine vom Spieler selbst eingeschaltete Option „Never turn the player“ hat weiterhin Vorrang.
 
@@ -28,19 +34,19 @@ Beim Verbindungsende schreibt `InvalidMoveGuard` Zähler und eine kurze Paketfol
 
 ## Bauen und testen
 
-Für den Build wird ein JDK 25 benötigt. Der Gradle-Wrapper liegt im Repository. Unter Windows startet man den Build im Projektverzeichnis mit PowerShell.
+Für die Kompilierung und Tests wird ein JDK 21 benötigt. Der Gradle-Wrapper liegt im Repository. Unter Windows startet man den Build im Projektverzeichnis mit PowerShell.
 
 ```powershell
 .\gradlew.bat build
 ```
 
-Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.7.0+mc26.3.jar`. Der Build führt auch den Fabric-Test mit der gebauten JAR und lokalen Netty-Kanälen aus.
+Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.7.0+mc1.21.11.jar`. Der Build führt auch einen Fabric-Test mit lokalen Netty-Kanälen aus.
 
 ### Optionaler Test mit EasyPlaceFixPlus
 
 Der Kompatibilitätstest prüft in einer simulierten Welt normale und klebrige Kolben in allen sechs Richtungen, auch bei laufender Mausbewegung. Dazu kommen 56 waagerechte Ziele, sichtbare und verdeckte Nachbarflächen, Reichweite, eine Reihe mit zwölf Zielen, die Wiederholung nach einem zurückgehaltenen Klick, überlappende Serverkorrekturen, die Wiederherstellung der Kamera, manuelles Platzieren und der Serverwechsel.
 
-Für diesen Test müssen EasyPlaceFixPlus 1.0.23+26.3, Litematica 0.29.2 und MaLiLib 0.30.3 im angegebenen Ordner liegen. Fabric API 0.170.0+26.3 wird verwendet, falls vorhanden. Der Test verbindet sich mit keinem Server.
+Für diesen Test müssen EasyPlaceFixPlus 1.0.23+1.21.11, Litematica 0.26.17 und MaLiLib 0.27.21 im angegebenen Ordner liegen. Der Test verbindet sich mit keinem Server.
 
 ```powershell
 .\gradlew.bat build '-PcompatMods=C:\Pfad\zum\mods'

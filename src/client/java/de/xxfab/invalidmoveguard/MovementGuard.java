@@ -134,10 +134,12 @@ public final class MovementGuard extends ChannelDuplexHandler {
             invalidateLook();
             record('C');
         } else if (message instanceof ServerboundAcceptTeleportationPacket teleport) {
-            if (pendingTeleport == null || pendingTeleport == teleport.id()) {
+            if (pendingTeleport == null || pendingTeleport == teleport.getId()) {
                 pendingTeleport = null;
                 invalidateLook();
-                observeLook(teleport.yRot(), teleport.xRot());
+                // In 1.21.11 the acknowledgment contains only an ID. Vanilla
+                // immediately follows it with a required position and rotation.
+                sentPosition = false;
             }
             teleports++;
             record('T');

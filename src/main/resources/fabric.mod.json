@@ -3,7 +3,7 @@
   "id": "invalidmoveguard",
   "version": "${version}",
   "name": "Invalid Move Guard",
-  "description": "Reduces invalid movement packet disconnects on Minecraft 26.3.",
+  "description": "Movement packet validation and EasyPlaceFixPlus piston placement for Minecraft 1.21.11.",
   "authors": ["xxfab"],
   "license": "MIT",
   "environment": "client",
@@ -12,7 +12,7 @@
   "depends": {
     "fabricloader": ">=${loaderVersion}",
     "minecraft": "${minecraftVersion}",
-    "java": ">=25",
+    "java": ">=21",
     "fabric-api": "*"
   }
 }

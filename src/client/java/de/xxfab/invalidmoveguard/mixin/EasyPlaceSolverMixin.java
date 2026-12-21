@@ -17,7 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +27,7 @@ import java.util.List;
 abstract class EasyPlaceSolverMixin {
     // A hit on an empty schematic cell normally sorts ahead of real neighbors.
     // Give the existing solver a reachable solid face as its first choice.
-    @ModifyArg(method = "solve", index = 2, require = 0, remap = false, at = @At(value = "INVOKE",
-            target = "Lcom/aell/easyplacefixplus/core/PlaceSolver;anchors(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)Ljava/util/List;"))
+    @ModifyVariable(method = "solve", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0, remap = false)
     private static BlockHitResult invalidmoveguard$preferSupport(BlockHitResult seed,
             @Local(argsOnly = true) ClientLevel level, @Local(argsOnly = true) LocalPlayer player,
             @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) BlockState state) {
