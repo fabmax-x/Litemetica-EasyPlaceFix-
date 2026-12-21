@@ -1,6 +1,6 @@
 # Invalid Move Guard 1.7.0
 
-**Minecraft 1.21.11 mit Fabric und Java 21** · [JAR herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.7.0%2Bmc1.21.11.jar?raw=true) · [Quellcode und Anleitung](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/mc-1.21.11)
+**Minecraft 1.21.11 mit Fabric und Java 21** · [JAR herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.8.0%2Bmc1.21.11.jar?raw=true) · [Quellcode und Anleitung](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/mc-1.21.11)
 
 ## Minecraft 26.3
 
