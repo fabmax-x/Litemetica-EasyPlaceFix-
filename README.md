@@ -1,12 +1,14 @@
-# Invalid Move Guard 1.7.0 für Minecraft 1.21.11
+# Invalid Move Guard 1.8.0 für Minecraft 1.21.11
 
 Dieser Zweig enthält die Client-Mod für **Fabric 1.21.11** mit Java 21, Fabric Loader ab 0.20.1 und Fabric API. Die [Version für Minecraft 26.3](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/main) liegt auf `main`.
 
-[Fertige JAR für Fabric 1.21.11 herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.7.0%2Bmc1.21.11.jar?raw=true)
+[Fertige JAR für Fabric 1.21.11 herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.8.0%2Bmc1.21.11.jar?raw=true)
 
-Kopiere `invalid-move-guard-1.7.0+mc1.21.11.jar` in den Mods-Ordner der 1.21.11-Instanz. Dort darf nur eine Version von Invalid Move Guard aktiv sein.
+Kopiere `invalid-move-guard-1.8.0+mc1.21.11.jar` in den Mods-Ordner der 1.21.11-Instanz. Dort darf nur eine Version von Invalid Move Guard aktiv sein.
 
 Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie doppelte Positionen im selben Tick. In Minecraft 1.21.11 enthält eine Teleportbestätigung nur die ID. Das nachfolgende Paket mit Position und Blickrichtung lässt der Guard auch dann durch, wenn im selben Tick schon eine Position gesendet wurde.
+
+Seit 1.8.0 werden außerdem ungewöhnliche Positionssprünge vor dem Versand blockiert. Ein Positionssprung nach einer vom Server bestätigten Teleportation bleibt erlaubt.
 
 ## EasyPlaceFixPlus
 
@@ -18,7 +20,7 @@ Pro Zeile steht eine Serveradresse, optional mit Port. Ohne Port gilt 25565. Zei
 
 ### Kolben und klebrige Kolben
 
-Bei waagerechten Kolben verwendet 1.7.0 die aktuelle Blickrichtung direkt, wenn sie zum Bauplan passt und die gesendete Ausrichtung an zwei aufeinanderfolgenden Tickenden eindeutig dieselbe Kolbenrichtung ergibt. So kann man beim Bauen einer Reihe die Maus bewegen, ohne für jeden Kolben erneut auf eine Drehung zu warten. An den Winkelgrenzen, bei noch laufenden Drehungen und bei senkrechten Kolben bleibt die bisherige Warteprüfung aktiv.
+Bei waagerechten Kolben verwendet 1.8.0 die aktuelle Blickrichtung direkt, wenn sie zum Bauplan passt und die gesendete Ausrichtung an zwei aufeinanderfolgenden Tickenden eindeutig dieselbe Kolbenrichtung ergibt. So kann man beim Bauen einer Reihe die Maus bewegen, ohne für jeden Kolben erneut auf eine Drehung zu warten. An den Winkelgrenzen, bei noch laufenden Drehungen und bei senkrechten Kolben bleibt die bisherige Warteprüfung aktiv.
 
 Ist das Zielfeld leer, bevorzugt EasyPlace die sichtbare Seitenfläche eines bereits gesetzten Nachbarkolbens in derselben Reihe, wenn sie in Reichweite ist. Ist keine solche Fläche verfügbar, bleibt die normale Auswahl des Add-ons erhalten. Die Reichweite bleibt unverändert.
 
@@ -40,7 +42,7 @@ Für die Kompilierung und Tests wird ein JDK 21 benötigt. Der Gradle-Wrapper li
 .\gradlew.bat build
 ```
 
-Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.7.0+mc1.21.11.jar`. Der Build führt auch einen Fabric-Test mit lokalen Netty-Kanälen aus.
+Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.8.0+mc1.21.11.jar`. Der Build führt auch einen Fabric-Test mit lokalen Netty-Kanälen aus.
 
 ### Optionaler Test mit EasyPlaceFixPlus
 

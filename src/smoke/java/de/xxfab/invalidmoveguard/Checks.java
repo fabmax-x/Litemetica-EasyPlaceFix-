@@ -42,6 +42,10 @@ public final class Checks {
             first.send(pos, true);
             first.send(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND,
                     new BlockHitResult(Vec3.ZERO, Direction.UP, BlockPos.ZERO, false), 1), true);
+            first.send(end, true);
+            first.send(new Pos(20, 64, 0, true, false), false);
+            first.send(new ServerboundAcceptTeleportationPacket(8), true);
+            first.send(new Pos(20, 64, 0, true, false), true);
             first.send(new StatusOnly(false, true), true);
             first.send(rot, true);
             first.send(both, false);
@@ -54,13 +58,13 @@ public final class Checks {
             check(new MovementGuard.Look(90, 0).equals(first.look()), "Teleport orientation missed");
             check(new MovementGuard.Look(60, 30).equals(next.look()), "Rotation leaked across connections");
             first.send(end, true);
-            first.send(both, true);
+            first.send(new PosRot(101, 64, 0, 60, 30, true, false), true);
             first.send(pos, false);
             first.send(ServerboundFinishConfigurationPacket.INSTANCE, true);
             check(first.look() == null, "Old orientation survived reconfiguration");
             first.send(pos, true);
             first.send(end, true);
-            first.send(new Pos(9000, 64, 0, true, false), true);
+            first.send(new Pos(9000, 64, 0, true, false), false);
             check(server.channel.pipeline().get(MovementGuard.class) == null, "Installed on server");
         }
         Class.forName("net.minecraft.client.player.LocalPlayer");

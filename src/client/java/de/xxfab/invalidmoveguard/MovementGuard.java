@@ -31,6 +31,13 @@ public final class MovementGuard extends ChannelDuplexHandler {
     private volatile Direction stableHorizontal;
     private int horizontalSince;
     private Integer pendingTeleport;
+    private boolean allowPositionJump;
+    private double lastX, lastY, lastZ;
+    private boolean havePosition;
+
+    // Vanilla disconnects when one movement packet jumps more than ten blocks.
+    // Keep a margin for rounding and let the normal teleport handshake reset it.
+    private static final double MAX_POSITION_JUMP_SQUARED = 9.0 * 9.0;
 
     // At the edges of a quadrant Minecraft can pick a different axis. Use only
     // its interior, where the desired horizontal component dominates both others.
@@ -110,7 +117,20 @@ public final class MovementGuard extends ChannelDuplexHandler {
                     promise.trySuccess();
                     return;
                 }
+                if (havePosition && !allowPositionJump
+                        && distanceSquared(move.getX(0), move.getY(0), move.getZ(0),
+                        lastX, lastY, lastZ) > MAX_POSITION_JUMP_SQUARED) {
+                    if (++invalid == 1) LOG.warn("Blocked an excessive movement packet");
+                    record('J');
+                    promise.trySuccess();
+                    return;
+                }
                 sentPosition = true;
+                lastX = move.getX(0);
+                lastY = move.getY(0);
+                lastZ = move.getZ(0);
+                havePosition = true;
+                allowPositionJump = false;
                 positions++;
                 record(move.hasRotation() ? 'B' : 'P');
             } else if (move.hasRotation()) {
@@ -131,6 +151,8 @@ public final class MovementGuard extends ChannelDuplexHandler {
             // A new play listener starts with a fresh position budget.
             sentPosition = false;
             pendingTeleport = null;
+            havePosition = false;
+            allowPositionJump = false;
             invalidateLook();
             record('C');
         } else if (message instanceof ServerboundAcceptTeleportationPacket teleport) {
@@ -140,6 +162,7 @@ public final class MovementGuard extends ChannelDuplexHandler {
                 // In 1.21.11 the acknowledgment contains only an ID. Vanilla
                 // immediately follows it with a required position and rotation.
                 sentPosition = false;
+                allowPositionJump = true;
             }
             teleports++;
             record('T');
@@ -154,6 +177,13 @@ public final class MovementGuard extends ChannelDuplexHandler {
         return Double.isFinite(move.getX(0)) && Double.isFinite(move.getY(0))
                 && Double.isFinite(move.getZ(0)) && Float.isFinite(move.getYRot(0))
                 && Float.isFinite(move.getXRot(0));
+    }
+
+    private static double distanceSquared(double x, double y, double z, double ox, double oy, double oz) {
+        double dx = x - ox;
+        double dy = y - oy;
+        double dz = z - oz;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private void record(char code) {
