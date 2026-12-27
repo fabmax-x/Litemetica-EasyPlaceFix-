@@ -87,6 +87,11 @@ public final class MovementGuard extends ChannelDuplexHandler {
         // is still queued for the game thread. Discard the old snapshot now.
         if (message instanceof ClientboundPlayerPositionPacket correction) {
             pendingTeleport = correction.id();
+            // A pearl or another server teleport replaces the client's position.
+            // Do not compare the first packet after the correction with the old
+            // location. The correction itself is the permission to rebase.
+            havePosition = false;
+            allowPositionJump = true;
             invalidateLook();
         } else if (message instanceof ClientboundPlayerRotationPacket) {
             invalidateLook();
