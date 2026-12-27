@@ -48,8 +48,8 @@ public final class Checks {
             first.send(new Pos(20, 64, 0, true, false), true);
             first.send(new StatusOnly(false, true), true);
             first.send(rot, true);
-            first.send(both, false);
-            check(new MovementGuard.Look(180, 90).equals(first.look()), "Filtered movement changed orientation");
+            first.send(both, true);
+            check(new MovementGuard.Look(60, 30).equals(first.look()), "Movement rotation was not observed");
             first.send(new ServerboundAcceptTeleportationPacket(7), true);
             check(first.look() == null, "ID-only teleport acknowledgment carried over old aim");
             first.send(new PosRot(100, 64, 0, 90, 0, false, false), true);

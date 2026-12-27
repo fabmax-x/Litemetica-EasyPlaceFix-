@@ -1,12 +1,12 @@
-# Invalid Move Guard 1.8.1 für Minecraft 1.21.11
+# Invalid Move Guard 1.8.2 für Minecraft 1.21.11
 
 Dieser Zweig enthält die Client-Mod für **Fabric 1.21.11** mit Java 21, Fabric Loader ab 0.20.1 und Fabric API. Die [Version für Minecraft 26.3](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/tree/main) liegt auf `main`.
 
-[Fertige JAR für Fabric 1.21.11 herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.8.1%2Bmc1.21.11.jar?raw=true)
+[Fertige JAR für Fabric 1.21.11 herunterladen](https://github.com/fabmax-x/Litemetica-EasyPlaceFix-/blob/mc-1.21.11/dist/invalid-move-guard-1.8.2%2Bmc1.21.11.jar?raw=true)
 
-Kopiere `invalid-move-guard-1.8.1+mc1.21.11.jar` in den Mods-Ordner der 1.21.11-Instanz. Dort darf nur eine Version von Invalid Move Guard aktiv sein.
+Kopiere `invalid-move-guard-1.8.2+mc1.21.11.jar` in den Mods-Ordner der 1.21.11-Instanz. Dort darf nur eine Version von Invalid Move Guard aktiv sein.
 
-Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie doppelte Positionen im selben Tick. In Minecraft 1.21.11 enthält eine Teleportbestätigung nur die ID. Das nachfolgende Paket mit Position und Blickrichtung lässt der Guard auch dann durch, wenn im selben Tick schon eine Position gesendet wurde.
+Der Guard prüft ausgehende Bewegungen pro Verbindung. Er verwirft nicht endliche Koordinaten und Winkel sowie extreme Positionssprünge. In Minecraft 1.21.11 enthält eine Teleportbestätigung nur die ID. Das nachfolgende Paket mit Position und Blickrichtung lässt der Guard auch dann durch, wenn im selben Tick schon eine Position gesendet wurde.
 
 Seit 1.8.0 werden außerdem ungewöhnliche Positionssprünge vor dem Versand blockiert. Ein Positionssprung nach einer Serverkorrektur oder bestätigten Teleportation bleibt erlaubt.
 
@@ -32,7 +32,7 @@ Der Client kennt die zuletzt gesendete Blickrichtung. Welche Richtung der Server
 
 ## Diagnose
 
-Beim Verbindungsende schreibt `InvalidMoveGuard` Zähler und eine kurze Paketfolge in `logs/latest.log`. P steht für Position, B für Position mit Drehung, R für Drehung, S für Status, U für Blockinteraktion, T für Teleportbestätigung, C für Konfigurationsabschluss und | für Tickende. D markiert verworfene doppelte Positionen, ! ungültige Zahlenwerte. Der Guard protokolliert weder Koordinaten noch Chattexte. Die Meldung allein verrät nicht, welche Prüfung auf einem fremden Server ausgelöst hat.
+Beim Verbindungsende schreibt `InvalidMoveGuard` Zähler und eine kurze Paketfolge in `logs/latest.log`. P steht für Position, B für Position mit Drehung, R für Drehung, S für Status, U für Blockinteraktion, T für Teleportbestätigung, C für Konfigurationsabschluss und | für Tickende. J markiert einen verworfenen extremen Positionssprung, ! ungültige Zahlenwerte. Der Guard protokolliert weder Koordinaten noch Chattexte. Die Meldung allein verrät nicht, welche Prüfung auf einem fremden Server ausgelöst hat.
 
 ## Bauen und testen
 
@@ -42,7 +42,7 @@ Für die Kompilierung und Tests wird ein JDK 21 benötigt. Der Gradle-Wrapper li
 .\gradlew.bat build
 ```
 
-Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.8.1+mc1.21.11.jar`. Der Build führt auch einen Fabric-Test mit lokalen Netty-Kanälen aus.
+Unter Linux und macOS lautet der Befehl `./gradlew build`. Die fertige Mod liegt in `build/libs/invalid-move-guard-1.8.2+mc1.21.11.jar`. Der Build führt auch einen Fabric-Test mit lokalen Netty-Kanälen aus.
 
 ### Optionaler Test mit EasyPlaceFixPlus
 

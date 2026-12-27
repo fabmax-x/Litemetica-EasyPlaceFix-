@@ -100,9 +100,8 @@ public final class MovementGuard extends ChannelDuplexHandler {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger("InvalidMoveGuard");
-    private boolean sentPosition;
     private int ticks, positions, rotations, placements, teleports;
-    private int invalid, duplicates;
+    private int invalid;
     // Bounded diagnostic history. No server, coordinates, chat, or inventory data.
     private final StringBuilder trace = new StringBuilder(128);
 
@@ -116,12 +115,6 @@ public final class MovementGuard extends ChannelDuplexHandler {
                 return;
             }
             if (move.hasPosition()) {
-                if (sentPosition) {
-                    if (++duplicates == 1) LOG.warn("Blocked a second position before client_tick_end");
-                    record('D');
-                    promise.trySuccess();
-                    return;
-                }
                 if (havePosition && !allowPositionJump
                         && distanceSquared(move.getX(0), move.getY(0), move.getZ(0),
                         lastX, lastY, lastZ) > MAX_POSITION_JUMP_SQUARED) {
@@ -130,7 +123,6 @@ public final class MovementGuard extends ChannelDuplexHandler {
                     promise.trySuccess();
                     return;
                 }
-                sentPosition = true;
                 lastX = move.getX(0);
                 lastY = move.getY(0);
                 lastZ = move.getZ(0);
@@ -147,14 +139,12 @@ public final class MovementGuard extends ChannelDuplexHandler {
             // A suppressed PosRot must never make a pending placement look ready.
             if (move.hasRotation()) observeLook(move.getYRot(0), move.getXRot(0));
         } else if (message instanceof ServerboundClientTickEndPacket) {
-            sentPosition = false;
             ticks++;
             if (ticks - changedAtTick == 2) stableLook = lastLook;
             if (ticks - horizontalSince == 2) stableHorizontal = horizontal;
             record('|');
         } else if (message instanceof ServerboundFinishConfigurationPacket) {
             // A new play listener starts with a fresh position budget.
-            sentPosition = false;
             pendingTeleport = null;
             havePosition = false;
             allowPositionJump = false;
@@ -166,7 +156,6 @@ public final class MovementGuard extends ChannelDuplexHandler {
                 invalidateLook();
                 // In 1.21.11 the acknowledgment contains only an ID. Vanilla
                 // immediately follows it with a required position and rotation.
-                sentPosition = false;
                 allowPositionJump = true;
             }
             teleports++;
@@ -200,8 +189,8 @@ public final class MovementGuard extends ChannelDuplexHandler {
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         if (!trace.isEmpty()) {
             LOG.info("Disconnected: ticks={} positions={} rotationOnly={} useOn={} teleports={} "
-                    + "blockedDuplicate={} blockedInvalid={} recent={}",
-                    ticks, positions, rotations, placements, teleports, duplicates, invalid, trace);
+                    + "blockedInvalid={} recent={}",
+                    ticks, positions, rotations, placements, teleports, invalid, trace);
         }
         ctx.fireChannelInactive();
     }
